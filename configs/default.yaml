@@ -1,0 +1,52 @@
+biochip:
+  width: 30
+  height: 30
+  droplet_sizes: [2, 3, 4, 5, 6]
+  aspect_ratio_min: 0.8
+  aspect_ratio_max: 1.25
+  edge_job_prob: 0.30
+  sample_hazard_zone: false
+  k_max_alpha: 1.5
+  reset_health_per_episode: true
+
+degradation:
+  tau_min: 0.5
+  tau_max: 0.7
+  c_min: 500.0
+  c_max: 800.0
+  health_bits: 8
+  fault_rate: 0.0
+  fault_cluster_size: [2, 2]
+  inherent_defect_rate: 0.0
+  exclude_endpoints_from_faults: true
+  ensure_reachable: true
+  transition_mode: linear
+
+reward:
+  alpha_dis: 1.0
+  alpha_ter: 10.0
+  alpha_act: 1.0
+
+ppo:
+  unified_obs_size: [30, 30]
+  n_envs: 8
+  steps_per_epoch: 16384
+  rollout_steps: 128
+  ppo_epochs: 4
+  minibatch_size: 256
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_range: 0.2
+  clip_range_vf: 0.2
+  vf_coef: 0.5
+  ent_coef: 0.005
+  max_grad_norm: 0.5
+  shared_backbone: false
+  lr_init: 0.00035
+  lr_min: 0.000001
+  lr_decay: 0.7
+  lr_success_threshold: 0.99
+  eval_episodes_per_epoch: 200
+  eval_deterministic: false
+  seed: 42
+  device: auto

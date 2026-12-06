@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "drl-meda"
+version = "0.1.0"
+description = "Accurate implementation of Elfar et al. (IEEE TCAD 2023): Deep Reinforcement Learning-Based Approach for Efficient and Reliable Droplet Routing on MEDA Biochips"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "torch>=2.0",
+    "gymnasium>=0.29",
+    "matplotlib>=3.7",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+]
+
+[project.scripts]
+drl-meda-train = "drl_meda.cli:train_cli"
+drl-meda-eval = "drl_meda.cli:eval_cli"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
