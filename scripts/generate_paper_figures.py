@@ -464,6 +464,86 @@ def gen_bioassay_pareto(summary: Dict[str, Any], out_dir: Path, n_seeds: int) ->
     save_fig(fig, out_dir, "bioassay_pareto_3seed")
 
 
+def gen_bioassay_cdfs(phase_c_dir: Path, out_dir: Path, seeds: List[int]) -> None:
+    """Plot 2x2 3-seed COVID-RAT & COVID-PCR completion CDFs (per-job linear + full-assay log)."""
+    models = [
+        ("B0_Vanilla_Elfar", "V-DRL",      ":",  "X", 2.0, False),
+        ("Baseline",         "SP-H",       "-",  "s", 2.0, False),
+        ("M1_Belief_CNN",    "BF-CNN",     "--", "o", 2.0, True),
+        ("M3_Hybrid_All",    "BF-Hyb",     "-",  "D", 2.3, True),
+        ("M4_Active_Hybrid", "AS-Hyb",     "-.", "*", 2.2, True),
+        ("M3_Static_ROI",    "BF-Hyb-ROI", "--", "P", 2.1, True),
+    ]
+    n_seeds = len(seeds)
+    fig, axes = plt.subplots(2, 2, figsize=(13.2, 8.2))
+
+    for col, (assay_key, sub_title) in enumerate([("covid_rat", "COVID-RAT (25 Jobs)"), ("covid_pcr", "COVID-PCR (91 Jobs)")]):
+        ax_job = axes[0, col]
+        ax_assay = axes[1, col]
+
+        jk_grid = np.arange(1, 122)
+        for m_key, m_lbl, ls, mk, lw, is_learned in models:
+            col_c = COLORS[m_lbl]
+            seed_cdfs, final_rates = [], []
+            for s in seeds:
+                d = json.loads((phase_c_dir / f"seed_{s}" / "bioassay_results.json").read_text(encoding="utf-8"))[assay_key][m_key]
+                jc = np.asarray(d["all_job_cycles"], dtype=np.float64)
+                js = np.asarray(d["all_job_success"], dtype=bool)
+                seed_cdfs.append(np.array([np.mean((jc <= k) & js) * 100.0 for k in jk_grid]))
+                final_rates.append(float(np.mean(js)) * 100.0)
+            mat = np.stack(seed_cdfs, axis=0)
+            mu = mat.mean(axis=0)
+            sd = mat.std(axis=0, ddof=1) if (is_learned and n_seeds > 1) else np.zeros_like(mu)
+            lbl = f"{m_lbl} ({np.mean(final_rates):.1f}% ± {np.std(final_rates, ddof=1):.1f}%)" if is_learned else f"{m_lbl} ({np.mean(final_rates):.1f}%)"
+            ax_job.plot(jk_grid, mu, color=col_c, linestyle=ls, lw=lw, marker=mk, markevery=12, markersize=5.0, label=lbl)
+            if is_learned:
+                ax_job.fill_between(jk_grid, np.clip(mu - sd, 0.0, 100.0), np.clip(mu + sd, 0.0, 100.0), color=col_c, alpha=0.12)
+
+        ax_job.set_title(f"{sub_title} — Individual Job Completion CDF (n={n_seeds})")
+        ax_job.set_xlabel("Per-Job Clock Cycles (k)")
+        ax_job.set_ylabel("Jobs Completed (%)")
+        ax_job.set_ylim(-3.0, 114.0 if col == 1 else 106.0)
+        ax_job.grid(True, alpha=0.28)
+        ax_job.legend(loc="lower right" if col == 0 else "upper left", ncol=2 if col == 1 else 1, fontsize=7.4 if col == 1 else 7.8, framealpha=0.94)
+
+        all_c = []
+        for s in seeds:
+            raw = json.loads((phase_c_dir / f"seed_{s}" / "bioassay_results.json").read_text(encoding="utf-8"))[assay_key]
+            for m_key, *_ in models:
+                all_c.extend(raw[m_key]["cycles"])
+        k_grid = np.unique(np.round(np.geomspace(max(10, int(min(all_c) * 0.9)), int(max(all_c) * 1.1), 250)).astype(int))
+
+        zero_idx = 0
+        for m_key, m_lbl, ls, mk, lw, is_learned in models:
+            col_c = COLORS[m_lbl]
+            seed_cdfs, final_rates = [], []
+            for s in seeds:
+                d = json.loads((phase_c_dir / f"seed_{s}" / "bioassay_results.json").read_text(encoding="utf-8"))[assay_key][m_key]
+                c = np.asarray(d["cycles"], dtype=np.float64)
+                succ = np.asarray(d["success"], dtype=bool)
+                seed_cdfs.append(np.array([np.mean((c <= k) & succ) * 100.0 for k in k_grid]))
+                final_rates.append(float(np.mean(succ)) * 100.0)
+            mat = np.stack(seed_cdfs, axis=0)
+            mu = mat.mean(axis=0)
+            mu_plot = (mu + 0.7 * zero_idx) if float(mu.max()) == 0.0 else mu
+            if float(mu.max()) == 0.0:
+                zero_idx += 1
+            lbl = f"{m_lbl} ({np.mean(final_rates):.1f}% ± {np.std(final_rates, ddof=1):.1f}%)" if (is_learned and float(mu.max()) > 0.0) else f"{m_lbl} ({np.mean(final_rates):.1f}%)"
+            ax_assay.plot(k_grid, mu_plot, color=col_c, linestyle=ls, lw=lw, marker=mk, markevery=30, markersize=5.0, label=lbl)
+
+        ax_assay.set_xscale("log")
+        ax_assay.set_title(f"{sub_title} — Full-Assay All-or-Nothing CDF (n={n_seeds})")
+        ax_assay.set_xlabel("Total Assay Clock Cycles (k, log scale)")
+        ax_assay.set_ylabel("Full Assays Passed (%)")
+        ax_assay.set_ylim(-3.0, 106.0)
+        ax_assay.grid(True, which="both", alpha=0.25)
+        ax_assay.legend(loc="upper left", ncol=1, fontsize=7.8, framealpha=0.94)
+
+    fig.suptitle("Three-Seed COVID-RAT & COVID-PCR Completion CDFs Under S9 (Unified Moderate) + Sensing Wear ($w_s=0.08$)", fontsize=11.2, fontweight="bold")
+    fig.tight_layout(rect=(0.0, 0.0, 1.0, 0.96))
+    save_fig(fig, out_dir, "covid_bioassay_cdfs")
+
+
 def gen_dmfb_figure(dmfb_path: Path, out_dir: Path) -> None:
     payload = json.loads(dmfb_path.read_text(encoding="utf-8"))
     conditions = ["Clean_10pct", "Spoofed_10pct", "Unified_Mod_10pct"]
@@ -786,6 +866,7 @@ def main() -> None:
     gen_training_curves(phase_c_dir, out_dir, seeds)
     gen_heatmaps(summary, out_dir, len(seeds))
     gen_bioassay_pareto(summary, out_dir, len(seeds))
+    gen_bioassay_cdfs(phase_c_dir, out_dir, seeds)
     gen_dmfb_figure(phase_c_dir / "phase_b_dmfb_scale" / "dmfb_sensing_results.json", out_dir)
     gen_scalability_figure(phase_c_dir / "phase_b_dmfb_scale" / "deployment_and_calibration.json", out_dir)
 
