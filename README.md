@@ -1,4 +1,4 @@
-# DRL-MEDA & Sensing-Fault-Aware Biochip Routing
+# Sensing-Fault-Aware DRL based routing for MEDA DMFB
 
 Modular PyTorch & Gymnasium framework implementing **Elfar et al. (IEEE TCAD 2023)** (*"Deep Reinforcement Learning-Based Approach for Efficient and Reliable Droplet Routing on MEDA Biochips"*) alongside **sensing-fault-aware POMDP extensions**: analytical $0.35\,\mu\text{m}$ CMOS capacitive/HMU calibration, a 4-layer sensing & readout fault simulator, an $O(HW)$ Multi-Lag Bayesian Belief and Motion-Residual Filter (`MEDABeliefFilter`), recurrent asymmetric PPO2 with auxiliary spatial fault supervision, and active selective sensing.
 
