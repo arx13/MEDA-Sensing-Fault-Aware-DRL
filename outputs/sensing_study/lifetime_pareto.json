@@ -1,0 +1,84 @@
+{
+  "covid_rat_pareto": [
+    {
+      "label": "B0_Vanilla_Elfar",
+      "success_rate": 0.0,
+      "job_success_rate": 0.44400000000000006,
+      "mean_sense_frac": 1.0,
+      "final_true_mean_health": 0.7993921160697937,
+      "mean_cycles": 1939.0,
+      "faulty_success_rate": 0.6333333333333333,
+      "single_sense_frac": 1.0
+    },
+    {
+      "label": "B1_DR_CNN",
+      "success_rate": 0.0,
+      "job_success_rate": 0.316,
+      "mean_sense_frac": 1.0,
+      "final_true_mean_health": 0.7814469635486603,
+      "mean_cycles": 2225.1,
+      "faulty_success_rate": 0.6361111111111111,
+      "single_sense_frac": 1.0
+    },
+    {
+      "label": "M1_Belief_CNN",
+      "success_rate": 0.6,
+      "job_success_rate": 0.9640000000000001,
+      "mean_sense_frac": 1.0,
+      "final_true_mean_health": 0.8976757824420929,
+      "mean_cycles": 405.7,
+      "faulty_success_rate": 0.8444444444444446,
+      "single_sense_frac": 1.0
+    },
+    {
+      "label": "M2_GRU_Asym",
+      "success_rate": 0.0,
+      "job_success_rate": 0.38000000000000006,
+      "mean_sense_frac": 1.0,
+      "final_true_mean_health": 0.7905202507972717,
+      "mean_cycles": 2054.7,
+      "faulty_success_rate": 0.6083333333333333,
+      "single_sense_frac": 1.0
+    },
+    {
+      "label": "M3_Hybrid_All",
+      "success_rate": 0.5,
+      "job_success_rate": 0.9640000000000001,
+      "mean_sense_frac": 1.0,
+      "final_true_mean_health": 0.9015815556049347,
+      "mean_cycles": 350.2,
+      "faulty_success_rate": 0.838888888888889,
+      "single_sense_frac": 1.0
+    },
+    {
+      "label": "M4_Active_Hybrid",
+      "success_rate": 0.3,
+      "job_success_rate": 0.9040000000000001,
+      "mean_sense_frac": 0.198608357120334,
+      "final_true_mean_health": 0.9111926853656769,
+      "mean_cycles": 673.7,
+      "faulty_success_rate": 0.8055555555555556,
+      "single_sense_frac": 0.21344755918489752
+    },
+    {
+      "label": "Baseline",
+      "success_rate": 0.3,
+      "job_success_rate": 0.9400000000000001,
+      "mean_sense_frac": 1.0,
+      "final_true_mean_health": 0.8955546796321869,
+      "mean_cycles": 457.9,
+      "faulty_success_rate": 0.8999999999999999,
+      "single_sense_frac": 1.0
+    },
+    {
+      "label": "M3_Static_ROI",
+      "success_rate": 0.8,
+      "job_success_rate": 0.9920000000000002,
+      "mean_sense_frac": 0.1433584693778715,
+      "final_true_mean_health": 0.9204822182655334,
+      "mean_cycles": 290.6,
+      "faulty_success_rate": 0.875,
+      "single_sense_frac": 0.11039491657033777
+    }
+  ]
+}

@@ -1,0 +1,484 @@
+{
+  "conditions": {
+    "Clean_10pct": {
+      "Baseline": {
+        "job_success_rate": 0.38000000000000006,
+        "full_bioassay_success_rate": 0.05,
+        "mean_false_terminations": 0.0,
+        "mean_total_cycles": 137.5
+      },
+      "Formal": {
+        "job_success_rate": 0.73,
+        "full_bioassay_success_rate": 0.35,
+        "mean_false_terminations": 0.0,
+        "mean_total_cycles": 79.75
+      },
+      "B0_Vanilla_DMFB": {
+        "job_success_rate": 0.75,
+        "full_bioassay_success_rate": 0.25,
+        "mean_false_terminations": 0.0,
+        "mean_total_cycles": 114.8
+      },
+      "M3_Belief_DMFB": {
+        "job_success_rate": 0.7000000000000002,
+        "full_bioassay_success_rate": 0.2,
+        "mean_false_terminations": 0.0,
+        "mean_total_cycles": 108.15
+      }
+    },
+    "Spoofed_10pct": {
+      "Baseline": {
+        "job_success_rate": 0.45000000000000007,
+        "full_bioassay_success_rate": 0.0,
+        "mean_false_terminations": 0.0,
+        "mean_total_cycles": 125.95
+      },
+      "Formal": {
+        "job_success_rate": 0.4600000000000001,
+        "full_bioassay_success_rate": 0.05,
+        "mean_false_terminations": 0.0,
+        "mean_total_cycles": 124.15
+      },
+      "B0_Vanilla_DMFB": {
+        "job_success_rate": 0.76,
+        "full_bioassay_success_rate": 0.2,
+        "mean_false_terminations": 0.0,
+        "mean_total_cycles": 104.5
+      },
+      "M3_Belief_DMFB": {
+        "job_success_rate": 0.7200000000000001,
+        "full_bioassay_success_rate": 0.1,
+        "mean_false_terminations": 0.0,
+        "mean_total_cycles": 111.45
+      }
+    },
+    "Unified_Mod_10pct": {
+      "Baseline": {
+        "job_success_rate": 0.02,
+        "full_bioassay_success_rate": 0.0,
+        "mean_false_terminations": 0.05,
+        "mean_total_cycles": 197.15
+      },
+      "Formal": {
+        "job_success_rate": 0.01,
+        "full_bioassay_success_rate": 0.0,
+        "mean_false_terminations": 0.05,
+        "mean_total_cycles": 197.3
+      },
+      "B0_Vanilla_DMFB": {
+        "job_success_rate": 0.01,
+        "full_bioassay_success_rate": 0.0,
+        "mean_false_terminations": 0.2,
+        "mean_total_cycles": 194.6
+      },
+      "M3_Belief_DMFB": {
+        "job_success_rate": 0.36000000000000004,
+        "full_bioassay_success_rate": 0.0,
+        "mean_false_terminations": 0.8,
+        "mean_total_cycles": 140.6
+      }
+    }
+  },
+  "spoofed_fig14": {
+    "Baseline": {
+      "policy": "Baseline",
+      "success": false,
+      "cycles": 35,
+      "path": [
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "discovered_barrier_cycle": null
+    },
+    "Formal": {
+      "policy": "Formal",
+      "success": false,
+      "cycles": 35,
+      "path": [
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "discovered_barrier_cycle": null
+    },
+    "B0_Vanilla_DMFB": {
+      "policy": "B0_Vanilla_DMFB",
+      "success": true,
+      "cycles": 10,
+      "path": [
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          6,
+          5
+        ],
+        [
+          7,
+          4
+        ],
+        [
+          8,
+          5
+        ],
+        [
+          9,
+          6
+        ],
+        [
+          9,
+          5
+        ],
+        [
+          9,
+          4
+        ]
+      ],
+      "discovered_barrier_cycle": null
+    },
+    "M3_Belief_DMFB": {
+      "policy": "M3_Belief_DMFB",
+      "success": true,
+      "cycles": 8,
+      "path": [
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          7,
+          3
+        ],
+        [
+          8,
+          4
+        ],
+        [
+          9,
+          4
+        ]
+      ],
+      "discovered_barrier_cycle": null
+    }
+  }
+}

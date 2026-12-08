@@ -1,36 +1,33 @@
-# DRL-MEDA
+# DRL-MEDA & Sensing-Fault-Aware Biochip Routing
 
-Implementation of **Elfar et al., "Deep Reinforcement Learning-Based Approach for Efficient and Reliable Droplet Routing on MEDA Biochips," *IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems (TCAD)*, Vol. 42, No. 4, pp. 1212–1222, April 2023**.
-
-Designed as a clean, modular, and extensible research codebase for **Error Analysis and Fault Tolerance in MEDA Biochips**.
+Modular PyTorch & Gymnasium framework implementing **Elfar et al. (IEEE TCAD 2023)** (*"Deep Reinforcement Learning-Based Approach for Efficient and Reliable Droplet Routing on MEDA Biochips"*) alongside **sensing-fault-aware POMDP extensions**: analytical $0.35\,\mu\text{m}$ CMOS capacitive/HMU calibration, a 4-layer sensing & readout fault simulator, an $O(HW)$ Multi-Lag Bayesian Belief and Motion-Residual Filter (`MEDABeliefFilter`), recurrent asymmetric PPO2 with auxiliary spatial fault supervision, and active selective sensing.
 
 ---
 
-## Mapping Paper Components to Source Code
+## Repository Structure
 
-| Paper Section / Figure / Algorithm | Description | Implementation |
+| Component | Description | Implementation |
 |---|---|---|
-| **Sec. III-A & Eq. (1)** | MEDA grid, droplet $\delta = (x_a, y_a, x_b, y_b)$, actuation counter $n_{ij}$, exponential aging $D_{ij}^{(n)} = \tau_{ij}^{n_{ij}/c_{ij}}$, $b$-bit health quantization $H_{ij}^{(n)} = \lfloor 2^b D_{ij}^{(n)} \rfloor$, frontier probabilistic transitions | [`degradation.py`](src/drl_meda/degradation.py) |
-| **Sec. III-B, Fig. 1, Algorithm 1** | Parameterized 8-direction action space $\mathcal{A} = \{a_N, a_S, a_E, a_W, a_{NE}, a_{NW}, a_{SE}, a_{SW}\}$, adaptive signed displacement $(\lambda_x, \lambda_y)$, actuation pattern $\mathbf{U}^{(k)} = \delta_{\text{next}} \setminus \delta^{(k)}$ | [`action_space.py`](src/drl_meda/action_space.py) |
-| **Sec. III-C, Fig. 2** | 3-channel $(H, W, 3)$ observation tensor (health + hazard-zone masking, current droplet, goal) | [`observation.py`](src/drl_meda/observation.py) |
-| **Sec. III-D** | Shaped reward $r^{(k)} = \alpha_{\text{dis}} r_{\text{dis}}^{(k)} + \alpha_{\text{ter}} r_{\text{ter}}^{(k)} + \alpha_{\text{act}} r_{\text{act}}^{(k)}$ and anti-state-aliasing truncation handling | [`env.py`](src/drl_meda/env.py) |
-| **Sec. IV-A & Table I** | CNN actor-critic architecture (`Conv 64/128/128`, stride `3`, padding `1`, `FC 256`, 8 action logits + value head) | [`model.py`](src/drl_meda/model.py) |
-| **Sec. IV-B & Algorithm 2** | Parallelized PPO2 (`N_actor = 8`, `2^14` steps/epoch), GAE truncation bootstrapping, dynamic LR scheduler ($\eta_0 = 3.5 \times 10^{-4}, \beta_\eta = 0.7, \eta_{\min} = 10^{-6}$) | [`ppo.py`](src/drl_meda/ppo.py) |
-| **Sec. IV-C & Fig. 3** | Traditional learning vs. sequential transfer learning with pixel-area-relation (`INTER_AREA`) resampling to `(30, 30, 3)` | [`observation.py`](src/drl_meda/observation.py), [`ppo.py`](src/drl_meda/ppo.py) |
-| **Sec. V-A & Fig. 6** | RC electrode charging $V_C(t) = V_{pp}(1 - e^{-t/RC})$ and EWOD force degradation $F = \frac{C(V_C - V_T)^2}{2} \frac{dA}{dx}$ ($\tau \in [0.5, 0.7], c \in [500, 800]$) | [`degradation.py`](src/drl_meda/degradation.py), [`scripts/plot_degradation.py`](scripts/plot_degradation.py) |
-| **Sec. V-B & Figs. 7–9** | Healthy & $2 \times 2$ cluster fault-injection training (10%, 20%), health-agnostic baseline, formal MDP solver ($\le 2$ steps), COVID-RAT & COVID-PCR benchmarks | [`baselines.py`](src/drl_meda/baselines.py), [`bioassays.py`](src/drl_meda/bioassays.py), [`scripts/evaluate_bioassays.py`](scripts/evaluate_bioassays.py) |
-| **Sec. VI & Figs. 12–14** | $9 \times 12$ DMFB prototype bioassay (`T1`–`T5`, $k_{\max} = 40$), 0% & 10% injected faults, 5% unobservable inherent defects, Fig. 14 stall-vs-detour scenario | [`bioassays.py`](src/drl_meda/bioassays.py), [`scripts/evaluate_dmfb.py`](scripts/evaluate_dmfb.py) |
+| **Baseline Biochip Physics & Actions** | MEDA grid, adaptive multi-cell displacement, exponential dielectric wear, EWOD linear & threshold-pinning transitions, bioassays (`COVID-RAT`, `COVID-PCR`, $9\times 12$ DMFB) | [`degradation.py`](src/drl_meda/degradation.py), [`action_space.py`](src/drl_meda/action_space.py), [`bioassays.py`](src/drl_meda/bioassays.py), [`env.py`](src/drl_meda/env.py) |
+| **Circuit-Calibrated Fault Channel** | Analytical $0.35\,\mu\text{m}$ CMOS RC/HMU fault calibration, Liang et al. (2020) sensing-wear scaling, and 4-layer sensing/readout fault injection (`S1`–`S10`) | [`circuit_calibration.py`](src/drl_meda/circuit_calibration.py), [`sensing_faults.py`](src/drl_meda/sensing_faults.py), [`circuit_fault_calibration.md`](docs/circuit_fault_calibration.md) |
+| **Bayesian Belief Filter (`MEDABeliefFilter`)** | Multi-lag ($d \in \{0,1,2\}$) 2D summed-area HMM localization, IJTAG blackout handling, Huber-clipped health EMA, motion-residual stall diagnosis | [`belief_filter.py`](src/drl_meda/belief_filter.py) |
+| **Models, Resampling & PPO2 Training** | Hybrid area/max-pool multi-scale observation resampling, stateless CNN (`MEDACnnPolicy`), residual-GRU + asymmetric critic + auxiliary fault decoder + active sensing (`MEDARecurrentPolicy`) | [`observation.py`](src/drl_meda/observation.py), [`model.py`](src/drl_meda/model.py), [`ppo.py`](src/drl_meda/ppo.py) |
+| **Baselines & Formal Planner** | Health-agnostic shortest path, Exact Value Iteration MDP (`FormalMDPPolicy`), `SensingAwareDRLPolicy`, static-ROI & goal-confirmation wrappers | [`baselines.py`](src/drl_meda/baselines.py), [`sensing_benchmark.py`](src/drl_meda/sensing_benchmark.py), [`evaluation.py`](src/drl_meda/evaluation.py) |
+| **Training, Evaluation & Plotting Scripts** | Single/multi-seed training (`train_sensing_aware.py`, `run_phase_c_colab.py`), method comparison, threshold pinning, DMFB/scalability, bioassays, and figures | [`scripts/`](scripts/) |
+| **Checkpoints & Evaluation Outputs** | Saved single/3-seed checkpoints (`.pt`), benchmark summaries (`.json`), logs, and plots across `30x30` MEDA and `9x12` DMFB | [`outputs/`](outputs/) |
 
 ---
 
-## Installation & Quickstart
+## Installation & Verification
 
 ```bash
 pip install -e ".[dev]"
 pytest -v
 ```
 
-### 1. Train DRL Agents (Transfer Learning Pipeline)
+## Quickstart Commands
+
+### 1. Train Baseline DRL Agents (Elfar et al. Transfer Pipeline)
 
 ```bash
 python3 scripts/train.py \
@@ -42,35 +39,41 @@ python3 scripts/train.py \
   --out-dir outputs/transfer_run
 ```
 
-For traditional (scratch) training without unified resizing:
+### 2. Train Sensing-Fault-Aware DRL Models
 
 ```bash
-python3 scripts/train.py --mode traditional --sizes 30 60 --fault-rates 0.0 --epochs 25 --out-dir outputs/trad_run
+python3 scripts/train_sensing_aware.py \
+  --methods M1 M3 M4 \
+  --preset full \
+  --transition-mode mixed \
+  --seed 42 \
+  --out-dir outputs/sensing_study
 ```
 
-### 2. Evaluate COVID-RAT & COVID-PCR Bioassays (Fig. 9)
+### 3. Benchmark Suite, Multi-Job Bioassays & Circuit Scalability
+
+```bash
+# Multi-scenario evaluation (10 fault regimes) + COVID-RAT/PCR bioassays
+python3 scripts/compare_methods.py --out-dir outputs/sensing_study
+
+# EWOD threshold pinning, 9x12 DMFB transfer, and CPU latency/circuit calibration
+python3 scripts/benchmark_phase_b.py --phase-c-dir outputs/phase_c/seed_42
+
+# 3-seed aggregation across seeds 42, 123, 1024
+python3 scripts/aggregate_phase_c.py --phase-c-dir outputs/phase_c
+```
+
+### 4. Baseline Bioassay & Physics Utilities
 
 ```bash
 python3 scripts/evaluate_bioassays.py \
   --checkpoint outputs/transfer_run/checkpoints/meda_30x30_fault10.pt \
-  --chip-size 30 \
-  --trials 30 \
-  --out outputs/covid_bioassay_cdf.png
-```
+  --chip-size 30 --trials 30 --out outputs/covid_bioassay_cdf.png
 
-### 3. Evaluate $9 \times 12$ Prototype DMFB Tasks T1–T5 & Fig. 14 Scenario
-
-```bash
 python3 scripts/evaluate_dmfb.py \
   --checkpoint outputs/transfer_run/checkpoints/meda_30x30_fault10.pt \
-  --finetune-epochs 4 \
-  --trials 20 \
-  --out outputs/dmfb_t1_t5.png
-```
+  --finetune-epochs 4 --trials 20 --out outputs/dmfb_t1_t5.png
 
-### 4. Generate Capacitance & EWOD Force Degradation Curves (Fig. 6)
-
-```bash
 python3 scripts/plot_degradation.py --out outputs/degradation_physics.png
 ```
 

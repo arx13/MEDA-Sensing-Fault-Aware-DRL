@@ -1,0 +1,378 @@
+Using CNN transfer warm-start from: outputs/colab_transfer/checkpoints/meda_30x30_fault10.pt
+
+================ Training M1 (cnn, 20 epochs, mixed) ================
+[cnn Epoch 0/20] score=22.35 cycles=31.95 succ=0.762 false_term=0.014 sense=1.00
+  [cnn Epoch 1/20] update 4/16 (4096/16384 steps, 14.7s)
+  [cnn Epoch 1/20] update 8/16 (8192/16384 steps, 28.2s)
+  [cnn Epoch 1/20] update 12/16 (12288/16384 steps, 42.3s)
+  [cnn Epoch 1/20] update 16/16 (16384/16384 steps, 56.0s)
+[cnn Epoch 1/20] rollout+ppo done in 56.0s; evaluating 500 eps...
+[cnn Epoch 1/20] score=22.16 cycles=34.86 succ=0.744 false_term=0.012 sense=1.00 lr=2.50e-04 (114.1s)
+  [cnn Epoch 2/20] update 4/16 (4096/16384 steps, 13.2s)
+  [cnn Epoch 2/20] update 8/16 (8192/16384 steps, 27.3s)
+  [cnn Epoch 2/20] update 12/16 (12288/16384 steps, 40.0s)
+  [cnn Epoch 2/20] update 16/16 (16384/16384 steps, 53.8s)
+[cnn Epoch 2/20] rollout+ppo done in 53.8s; evaluating 500 eps...
+[cnn Epoch 2/20] score=21.13 cycles=35.22 succ=0.730 false_term=0.008 sense=1.00 lr=2.48e-04 (112.8s)
+  [cnn Epoch 3/20] update 4/16 (4096/16384 steps, 13.5s)
+  [cnn Epoch 3/20] update 8/16 (8192/16384 steps, 26.0s)
+  [cnn Epoch 3/20] update 12/16 (12288/16384 steps, 38.6s)
+  [cnn Epoch 3/20] update 16/16 (16384/16384 steps, 51.7s)
+[cnn Epoch 3/20] rollout+ppo done in 51.7s; evaluating 500 eps...
+[cnn Epoch 3/20] score=21.95 cycles=34.57 succ=0.742 false_term=0.014 sense=1.00 lr=2.44e-04 (107.3s)
+  [cnn Epoch 4/20] update 4/16 (4096/16384 steps, 13.1s)
+  [cnn Epoch 4/20] update 8/16 (8192/16384 steps, 26.7s)
+  [cnn Epoch 4/20] update 12/16 (12288/16384 steps, 39.8s)
+  [cnn Epoch 4/20] update 16/16 (16384/16384 steps, 52.9s)
+[cnn Epoch 4/20] rollout+ppo done in 52.9s; evaluating 500 eps...
+[cnn Epoch 4/20] score=22.18 cycles=33.77 succ=0.736 false_term=0.024 sense=1.00 lr=2.36e-04 (109.8s)
+  [cnn Epoch 5/20] update 4/16 (4096/16384 steps, 13.8s)
+  [cnn Epoch 5/20] update 8/16 (8192/16384 steps, 27.2s)
+  [cnn Epoch 5/20] update 12/16 (12288/16384 steps, 41.3s)
+  [cnn Epoch 5/20] update 16/16 (16384/16384 steps, 55.3s)
+[cnn Epoch 5/20] rollout+ppo done in 55.3s; evaluating 500 eps...
+[cnn Epoch 5/20] score=21.63 cycles=33.99 succ=0.732 false_term=0.018 sense=1.00 lr=2.26e-04 (114.5s)
+  [cnn Epoch 6/20] update 4/16 (4096/16384 steps, 14.1s)
+  [cnn Epoch 6/20] update 8/16 (8192/16384 steps, 28.2s)
+  [cnn Epoch 6/20] update 12/16 (12288/16384 steps, 41.7s)
+  [cnn Epoch 6/20] update 16/16 (16384/16384 steps, 55.5s)
+[cnn Epoch 6/20] rollout+ppo done in 55.5s; evaluating 500 eps...
+[cnn Epoch 6/20] score=23.53 cycles=36.59 succ=0.730 false_term=0.010 sense=1.00 lr=2.14e-04 (121.5s)
+  [cnn Epoch 7/20] update 4/16 (4096/16384 steps, 13.8s)
+  [cnn Epoch 7/20] update 8/16 (8192/16384 steps, 27.7s)
+  [cnn Epoch 7/20] update 12/16 (12288/16384 steps, 41.2s)
+  [cnn Epoch 7/20] update 16/16 (16384/16384 steps, 54.8s)
+[cnn Epoch 7/20] rollout+ppo done in 54.8s; evaluating 500 eps...
+[cnn Epoch 7/20] score=23.33 cycles=30.97 succ=0.790 false_term=0.014 sense=1.00 lr=1.99e-04 (109.6s)
+  [cnn Epoch 8/20] update 4/16 (4096/16384 steps, 13.9s)
+  [cnn Epoch 8/20] update 8/16 (8192/16384 steps, 27.7s)
+  [cnn Epoch 8/20] update 12/16 (12288/16384 steps, 40.9s)
+  [cnn Epoch 8/20] update 16/16 (16384/16384 steps, 55.4s)
+[cnn Epoch 8/20] rollout+ppo done in 55.4s; evaluating 500 eps...
+[cnn Epoch 8/20] score=23.33 cycles=34.43 succ=0.748 false_term=0.006 sense=1.00 lr=1.82e-04 (115.3s)
+  [cnn Epoch 9/20] update 4/16 (4096/16384 steps, 14.4s)
+  [cnn Epoch 9/20] update 8/16 (8192/16384 steps, 28.1s)
+  [cnn Epoch 9/20] update 12/16 (12288/16384 steps, 41.8s)
+  [cnn Epoch 9/20] update 16/16 (16384/16384 steps, 56.2s)
+[cnn Epoch 9/20] rollout+ppo done in 56.2s; evaluating 500 eps...
+[cnn Epoch 9/20] score=21.88 cycles=36.26 succ=0.718 false_term=0.012 sense=1.00 lr=1.64e-04 (118.1s)
+  [cnn Epoch 10/20] update 4/16 (4096/16384 steps, 13.8s)
+  [cnn Epoch 10/20] update 8/16 (8192/16384 steps, 27.8s)
+  [cnn Epoch 10/20] update 12/16 (12288/16384 steps, 41.7s)
+  [cnn Epoch 10/20] update 16/16 (16384/16384 steps, 55.5s)
+[cnn Epoch 10/20] rollout+ppo done in 55.5s; evaluating 500 eps...
+[cnn Epoch 10/20] score=22.42 cycles=34.05 succ=0.748 false_term=0.014 sense=1.00 lr=1.45e-04 (114.9s)
+  [cnn Epoch 11/20] update 4/16 (4096/16384 steps, 13.7s)
+  [cnn Epoch 11/20] update 8/16 (8192/16384 steps, 27.1s)
+  [cnn Epoch 11/20] update 12/16 (12288/16384 steps, 40.4s)
+  [cnn Epoch 11/20] update 16/16 (16384/16384 steps, 53.9s)
+[cnn Epoch 11/20] rollout+ppo done in 53.9s; evaluating 500 eps...
+[cnn Epoch 11/20] score=23.55 cycles=33.67 succ=0.758 false_term=0.008 sense=1.00 lr=1.25e-04 (111.6s)
+  [cnn Epoch 12/20] update 4/16 (4096/16384 steps, 13.8s)
+  [cnn Epoch 12/20] update 8/16 (8192/16384 steps, 27.9s)
+  [cnn Epoch 12/20] update 12/16 (12288/16384 steps, 41.8s)
+  [cnn Epoch 12/20] update 16/16 (16384/16384 steps, 55.7s)
+[cnn Epoch 12/20] rollout+ppo done in 55.7s; evaluating 500 eps...
+[cnn Epoch 12/20] score=22.28 cycles=33.70 succ=0.748 false_term=0.010 sense=1.00 lr=1.06e-04 (113.8s)
+  [cnn Epoch 13/20] update 4/16 (4096/16384 steps, 13.6s)
+  [cnn Epoch 13/20] update 8/16 (8192/16384 steps, 27.0s)
+  [cnn Epoch 13/20] update 12/16 (12288/16384 steps, 40.6s)
+  [cnn Epoch 13/20] update 16/16 (16384/16384 steps, 54.1s)
+[cnn Epoch 13/20] rollout+ppo done in 54.1s; evaluating 500 eps...
+[cnn Epoch 13/20] score=22.44 cycles=31.70 succ=0.766 false_term=0.010 sense=1.00 lr=8.70e-05 (108.1s)
+  [cnn Epoch 14/20] update 4/16 (4096/16384 steps, 14.3s)
+  [cnn Epoch 14/20] update 8/16 (8192/16384 steps, 28.1s)
+  [cnn Epoch 14/20] update 12/16 (12288/16384 steps, 41.8s)
+  [cnn Epoch 14/20] update 16/16 (16384/16384 steps, 55.5s)
+[cnn Epoch 14/20] rollout+ppo done in 55.5s; evaluating 500 eps...
+[cnn Epoch 14/20] score=22.45 cycles=33.17 succ=0.748 false_term=0.018 sense=1.00 lr=6.90e-05 (112.2s)
+  [cnn Epoch 15/20] update 4/16 (4096/16384 steps, 13.4s)
+  [cnn Epoch 15/20] update 8/16 (8192/16384 steps, 27.1s)
+  [cnn Epoch 15/20] update 12/16 (12288/16384 steps, 40.5s)
+  [cnn Epoch 15/20] update 16/16 (16384/16384 steps, 53.8s)
+[cnn Epoch 15/20] rollout+ppo done in 53.8s; evaluating 500 eps...
+[cnn Epoch 15/20] score=23.08 cycles=31.81 succ=0.772 false_term=0.018 sense=1.00 lr=5.23e-05 (107.4s)
+  [cnn Epoch 16/20] update 4/16 (4096/16384 steps, 13.2s)
+  [cnn Epoch 16/20] update 8/16 (8192/16384 steps, 26.7s)
+  [cnn Epoch 16/20] update 12/16 (12288/16384 steps, 40.1s)
+  [cnn Epoch 16/20] update 16/16 (16384/16384 steps, 53.6s)
+[cnn Epoch 16/20] rollout+ppo done in 53.6s; evaluating 500 eps...
+[cnn Epoch 16/20] score=22.80 cycles=30.47 succ=0.778 false_term=0.010 sense=1.00 lr=3.75e-05 (106.4s)
+  [cnn Epoch 17/20] update 4/16 (4096/16384 steps, 13.7s)
+  [cnn Epoch 17/20] update 8/16 (8192/16384 steps, 27.3s)
+  [cnn Epoch 17/20] update 12/16 (12288/16384 steps, 40.8s)
+  [cnn Epoch 17/20] update 16/16 (16384/16384 steps, 54.6s)
+[cnn Epoch 17/20] rollout+ppo done in 54.6s; evaluating 500 eps...
+[cnn Epoch 17/20] score=22.56 cycles=30.57 succ=0.778 false_term=0.010 sense=1.00 lr=2.48e-05 (106.3s)
+  [cnn Epoch 18/20] update 4/16 (4096/16384 steps, 12.8s)
+  [cnn Epoch 18/20] update 8/16 (8192/16384 steps, 27.5s)
+  [cnn Epoch 18/20] update 12/16 (12288/16384 steps, 41.0s)
+  [cnn Epoch 18/20] update 16/16 (16384/16384 steps, 54.3s)
+[cnn Epoch 18/20] rollout+ppo done in 54.3s; evaluating 500 eps...
+[cnn Epoch 18/20] score=22.98 cycles=32.73 succ=0.750 false_term=0.008 sense=1.00 lr=1.46e-05 (109.0s)
+  [cnn Epoch 19/20] update 4/16 (4096/16384 steps, 13.5s)
+  [cnn Epoch 19/20] update 8/16 (8192/16384 steps, 26.9s)
+  [cnn Epoch 19/20] update 12/16 (12288/16384 steps, 41.3s)
+  [cnn Epoch 19/20] update 16/16 (16384/16384 steps, 54.6s)
+[cnn Epoch 19/20] rollout+ppo done in 54.6s; evaluating 500 eps...
+[cnn Epoch 19/20] score=22.62 cycles=30.89 succ=0.770 false_term=0.012 sense=1.00 lr=7.09e-06 (106.6s)
+  [cnn Epoch 20/20] update 4/16 (4096/16384 steps, 14.0s)
+  [cnn Epoch 20/20] update 8/16 (8192/16384 steps, 28.1s)
+  [cnn Epoch 20/20] update 12/16 (12288/16384 steps, 42.1s)
+  [cnn Epoch 20/20] update 16/16 (16384/16384 steps, 55.8s)
+[cnn Epoch 20/20] rollout+ppo done in 55.8s; evaluating 500 eps...
+[cnn Epoch 20/20] score=22.57 cycles=32.85 succ=0.740 false_term=0.016 sense=1.00 lr=2.53e-06 (111.9s)
+[cnn] Restored best validation checkpoint from Epoch 7/20 (succ=0.790, score=23.33)
+Saved M1 checkpoint to outputs/phase_c/seed_123/checkpoints/m1_meda_30x30.pt
+
+================ Training M3 (hybrid, 20 epochs, mixed) ================
+[hybrid Epoch 0/20] score=22.31 cycles=30.21 succ=0.782 false_term=0.020 sense=1.00
+  [hybrid Epoch 1/20] update 4/16 (4096/16384 steps, 17.3s)
+  [hybrid Epoch 1/20] update 8/16 (8192/16384 steps, 33.8s)
+  [hybrid Epoch 1/20] update 12/16 (12288/16384 steps, 50.2s)
+  [hybrid Epoch 1/20] update 16/16 (16384/16384 steps, 66.2s)
+[hybrid Epoch 1/20] rollout+ppo done in 66.2s; evaluating 500 eps...
+[hybrid Epoch 1/20] score=21.79 cycles=32.70 succ=0.754 false_term=0.010 sense=1.00 lr=1.50e-04 (122.5s)
+  [hybrid Epoch 2/20] update 4/16 (4096/16384 steps, 15.9s)
+  [hybrid Epoch 2/20] update 8/16 (8192/16384 steps, 31.4s)
+  [hybrid Epoch 2/20] update 12/16 (12288/16384 steps, 47.6s)
+  [hybrid Epoch 2/20] update 16/16 (16384/16384 steps, 63.7s)
+[hybrid Epoch 2/20] rollout+ppo done in 63.7s; evaluating 500 eps...
+[hybrid Epoch 2/20] score=22.62 cycles=33.33 succ=0.746 false_term=0.006 sense=1.00 lr=1.49e-04 (120.6s)
+  [hybrid Epoch 3/20] update 4/16 (4096/16384 steps, 15.9s)
+  [hybrid Epoch 3/20] update 8/16 (8192/16384 steps, 31.9s)
+  [hybrid Epoch 3/20] update 12/16 (12288/16384 steps, 48.5s)
+  [hybrid Epoch 3/20] update 16/16 (16384/16384 steps, 64.2s)
+[hybrid Epoch 3/20] rollout+ppo done in 64.2s; evaluating 500 eps...
+[hybrid Epoch 3/20] score=21.55 cycles=33.17 succ=0.748 false_term=0.012 sense=1.00 lr=1.46e-04 (120.7s)
+  [hybrid Epoch 4/20] update 4/16 (4096/16384 steps, 16.2s)
+  [hybrid Epoch 4/20] update 8/16 (8192/16384 steps, 33.6s)
+  [hybrid Epoch 4/20] update 12/16 (12288/16384 steps, 49.9s)
+  [hybrid Epoch 4/20] update 16/16 (16384/16384 steps, 66.0s)
+[hybrid Epoch 4/20] rollout+ppo done in 66.0s; evaluating 500 eps...
+[hybrid Epoch 4/20] score=22.69 cycles=34.51 succ=0.732 false_term=0.012 sense=1.00 lr=1.42e-04 (126.0s)
+  [hybrid Epoch 5/20] update 4/16 (4096/16384 steps, 16.1s)
+  [hybrid Epoch 5/20] update 8/16 (8192/16384 steps, 32.1s)
+  [hybrid Epoch 5/20] update 12/16 (12288/16384 steps, 48.9s)
+  [hybrid Epoch 5/20] update 16/16 (16384/16384 steps, 65.4s)
+[hybrid Epoch 5/20] rollout+ppo done in 65.4s; evaluating 500 eps...
+[hybrid Epoch 5/20] score=22.63 cycles=31.04 succ=0.760 false_term=0.016 sense=1.00 lr=1.36e-04 (117.3s)
+  [hybrid Epoch 6/20] update 4/16 (4096/16384 steps, 15.7s)
+  [hybrid Epoch 6/20] update 8/16 (8192/16384 steps, 31.4s)
+  [hybrid Epoch 6/20] update 12/16 (12288/16384 steps, 46.5s)
+  [hybrid Epoch 6/20] update 16/16 (16384/16384 steps, 63.5s)
+[hybrid Epoch 6/20] rollout+ppo done in 63.5s; evaluating 500 eps...
+[hybrid Epoch 6/20] score=23.06 cycles=32.04 succ=0.762 false_term=0.008 sense=1.00 lr=1.28e-04 (120.2s)
+  [hybrid Epoch 7/20] update 4/16 (4096/16384 steps, 16.0s)
+  [hybrid Epoch 7/20] update 8/16 (8192/16384 steps, 33.4s)
+  [hybrid Epoch 7/20] update 12/16 (12288/16384 steps, 50.1s)
+  [hybrid Epoch 7/20] update 16/16 (16384/16384 steps, 66.0s)
+[hybrid Epoch 7/20] rollout+ppo done in 66.0s; evaluating 500 eps...
+[hybrid Epoch 7/20] score=22.28 cycles=31.43 succ=0.760 false_term=0.020 sense=1.00 lr=1.19e-04 (120.8s)
+  [hybrid Epoch 8/20] update 4/16 (4096/16384 steps, 16.4s)
+  [hybrid Epoch 8/20] update 8/16 (8192/16384 steps, 33.7s)
+  [hybrid Epoch 8/20] update 12/16 (12288/16384 steps, 49.9s)
+  [hybrid Epoch 8/20] update 16/16 (16384/16384 steps, 65.8s)
+[hybrid Epoch 8/20] rollout+ppo done in 65.8s; evaluating 500 eps...
+[hybrid Epoch 8/20] score=22.56 cycles=34.35 succ=0.744 false_term=0.018 sense=1.00 lr=1.09e-04 (124.1s)
+  [hybrid Epoch 9/20] update 4/16 (4096/16384 steps, 15.9s)
+  [hybrid Epoch 9/20] update 8/16 (8192/16384 steps, 31.7s)
+  [hybrid Epoch 9/20] update 12/16 (12288/16384 steps, 47.4s)
+  [hybrid Epoch 9/20] update 16/16 (16384/16384 steps, 63.4s)
+[hybrid Epoch 9/20] rollout+ppo done in 63.4s; evaluating 500 eps...
+[hybrid Epoch 9/20] score=22.34 cycles=31.89 succ=0.760 false_term=0.014 sense=1.00 lr=9.85e-05 (118.9s)
+  [hybrid Epoch 10/20] update 4/16 (4096/16384 steps, 16.1s)
+  [hybrid Epoch 10/20] update 8/16 (8192/16384 steps, 32.6s)
+  [hybrid Epoch 10/20] update 12/16 (12288/16384 steps, 48.9s)
+  [hybrid Epoch 10/20] update 16/16 (16384/16384 steps, 65.2s)
+[hybrid Epoch 10/20] rollout+ppo done in 65.2s; evaluating 500 eps...
+[hybrid Epoch 10/20] score=21.77 cycles=35.25 succ=0.716 false_term=0.010 sense=1.00 lr=8.72e-05 (124.9s)
+  [hybrid Epoch 11/20] update 4/16 (4096/16384 steps, 16.8s)
+  [hybrid Epoch 11/20] update 8/16 (8192/16384 steps, 32.8s)
+  [hybrid Epoch 11/20] update 12/16 (12288/16384 steps, 49.1s)
+  [hybrid Epoch 11/20] update 16/16 (16384/16384 steps, 65.1s)
+[hybrid Epoch 11/20] rollout+ppo done in 65.1s; evaluating 500 eps...
+[hybrid Epoch 11/20] score=21.68 cycles=31.28 succ=0.768 false_term=0.012 sense=1.00 lr=7.55e-05 (119.8s)
+  [hybrid Epoch 12/20] update 4/16 (4096/16384 steps, 16.3s)
+  [hybrid Epoch 12/20] update 8/16 (8192/16384 steps, 31.6s)
+  [hybrid Epoch 12/20] update 12/16 (12288/16384 steps, 47.6s)
+  [hybrid Epoch 12/20] update 16/16 (16384/16384 steps, 64.2s)
+[hybrid Epoch 12/20] rollout+ppo done in 64.2s; evaluating 500 eps...
+[hybrid Epoch 12/20] score=23.08 cycles=30.74 succ=0.772 false_term=0.012 sense=1.00 lr=6.38e-05 (119.3s)
+  [hybrid Epoch 13/20] update 4/16 (4096/16384 steps, 15.9s)
+  [hybrid Epoch 13/20] update 8/16 (8192/16384 steps, 32.2s)
+  [hybrid Epoch 13/20] update 12/16 (12288/16384 steps, 48.1s)
+  [hybrid Epoch 13/20] update 16/16 (16384/16384 steps, 63.9s)
+[hybrid Epoch 13/20] rollout+ppo done in 63.9s; evaluating 500 eps...
+[hybrid Epoch 13/20] score=22.91 cycles=30.54 succ=0.778 false_term=0.006 sense=1.00 lr=5.25e-05 (116.3s)
+  [hybrid Epoch 14/20] update 4/16 (4096/16384 steps, 17.0s)
+  [hybrid Epoch 14/20] update 8/16 (8192/16384 steps, 32.8s)
+  [hybrid Epoch 14/20] update 12/16 (12288/16384 steps, 49.3s)
+  [hybrid Epoch 14/20] update 16/16 (16384/16384 steps, 66.6s)
+[hybrid Epoch 14/20] rollout+ppo done in 66.6s; evaluating 500 eps...
+[hybrid Epoch 14/20] score=22.03 cycles=30.83 succ=0.764 false_term=0.010 sense=1.00 lr=4.17e-05 (122.2s)
+  [hybrid Epoch 15/20] update 4/16 (4096/16384 steps, 16.1s)
+  [hybrid Epoch 15/20] update 8/16 (8192/16384 steps, 32.6s)
+  [hybrid Epoch 15/20] update 12/16 (12288/16384 steps, 49.9s)
+  [hybrid Epoch 15/20] update 16/16 (16384/16384 steps, 66.9s)
+[hybrid Epoch 15/20] rollout+ppo done in 66.9s; evaluating 500 eps...
+[hybrid Epoch 15/20] score=22.06 cycles=32.26 succ=0.744 false_term=0.014 sense=1.00 lr=3.17e-05 (123.6s)
+  [hybrid Epoch 16/20] update 4/16 (4096/16384 steps, 16.2s)
+  [hybrid Epoch 16/20] update 8/16 (8192/16384 steps, 33.7s)
+  [hybrid Epoch 16/20] update 12/16 (12288/16384 steps, 49.9s)
+  [hybrid Epoch 16/20] update 16/16 (16384/16384 steps, 66.9s)
+[hybrid Epoch 16/20] rollout+ppo done in 66.9s; evaluating 500 eps...
+[hybrid Epoch 16/20] score=22.81 cycles=29.18 succ=0.784 false_term=0.018 sense=1.00 lr=2.28e-05 (119.9s)
+  [hybrid Epoch 17/20] update 4/16 (4096/16384 steps, 16.9s)
+  [hybrid Epoch 17/20] update 8/16 (8192/16384 steps, 33.3s)
+  [hybrid Epoch 17/20] update 12/16 (12288/16384 steps, 50.0s)
+  [hybrid Epoch 17/20] update 16/16 (16384/16384 steps, 66.7s)
+[hybrid Epoch 17/20] rollout+ppo done in 66.7s; evaluating 500 eps...
+[hybrid Epoch 17/20] score=23.37 cycles=29.85 succ=0.776 false_term=0.012 sense=1.00 lr=1.52e-05 (121.4s)
+  [hybrid Epoch 18/20] update 4/16 (4096/16384 steps, 16.8s)
+  [hybrid Epoch 18/20] update 8/16 (8192/16384 steps, 33.0s)
+  [hybrid Epoch 18/20] update 12/16 (12288/16384 steps, 49.4s)
+  [hybrid Epoch 18/20] update 16/16 (16384/16384 steps, 66.5s)
+[hybrid Epoch 18/20] rollout+ppo done in 66.5s; evaluating 500 eps...
+[hybrid Epoch 18/20] score=22.31 cycles=29.97 succ=0.772 false_term=0.018 sense=1.00 lr=9.12e-06 (120.3s)
+  [hybrid Epoch 19/20] update 4/16 (4096/16384 steps, 16.1s)
+  [hybrid Epoch 19/20] update 8/16 (8192/16384 steps, 32.9s)
+  [hybrid Epoch 19/20] update 12/16 (12288/16384 steps, 50.1s)
+  [hybrid Epoch 19/20] update 16/16 (16384/16384 steps, 67.7s)
+[hybrid Epoch 19/20] rollout+ppo done in 67.7s; evaluating 500 eps...
+[hybrid Epoch 19/20] score=23.38 cycles=28.59 succ=0.800 false_term=0.018 sense=1.00 lr=4.65e-06 (119.2s)
+  [hybrid Epoch 20/20] update 4/16 (4096/16384 steps, 16.3s)
+  [hybrid Epoch 20/20] update 8/16 (8192/16384 steps, 32.6s)
+  [hybrid Epoch 20/20] update 12/16 (12288/16384 steps, 49.6s)
+  [hybrid Epoch 20/20] update 16/16 (16384/16384 steps, 67.3s)
+[hybrid Epoch 20/20] rollout+ppo done in 67.3s; evaluating 500 eps...
+[hybrid Epoch 20/20] score=22.67 cycles=31.19 succ=0.762 false_term=0.024 sense=1.00 lr=1.92e-06 (124.3s)
+[hybrid] Restored best validation checkpoint from Epoch 19/20 (succ=0.800, score=23.38)
+Saved M3 checkpoint to outputs/phase_c/seed_123/checkpoints/m3_meda_30x30.pt
+
+================ Training M4 (active_hybrid, 20 epochs, mixed) ================
+[active_hybrid Epoch 0/20] score=19.58 cycles=33.05 succ=0.788 false_term=0.006 sense=0.38
+  [active_hybrid Epoch 1/20] update 4/16 (4096/16384 steps, 17.0s)
+  [active_hybrid Epoch 1/20] update 8/16 (8192/16384 steps, 34.0s)
+  [active_hybrid Epoch 1/20] update 12/16 (12288/16384 steps, 52.0s)
+  [active_hybrid Epoch 1/20] update 16/16 (16384/16384 steps, 69.3s)
+[active_hybrid Epoch 1/20] rollout+ppo done in 69.3s; evaluating 500 eps...
+[active_hybrid Epoch 1/20] score=19.94 cycles=35.10 succ=0.732 false_term=0.010 sense=0.21 lr=2.50e-04 (132.0s)
+  [active_hybrid Epoch 2/20] update 4/16 (4096/16384 steps, 16.8s)
+  [active_hybrid Epoch 2/20] update 8/16 (8192/16384 steps, 33.2s)
+  [active_hybrid Epoch 2/20] update 12/16 (12288/16384 steps, 50.9s)
+  [active_hybrid Epoch 2/20] update 16/16 (16384/16384 steps, 67.4s)
+[active_hybrid Epoch 2/20] rollout+ppo done in 67.4s; evaluating 500 eps...
+[active_hybrid Epoch 2/20] score=20.70 cycles=30.81 succ=0.796 false_term=0.008 sense=0.18 lr=2.48e-04 (120.5s)
+  [active_hybrid Epoch 3/20] update 4/16 (4096/16384 steps, 16.3s)
+  [active_hybrid Epoch 3/20] update 8/16 (8192/16384 steps, 31.9s)
+  [active_hybrid Epoch 3/20] update 12/16 (12288/16384 steps, 49.5s)
+  [active_hybrid Epoch 3/20] update 16/16 (16384/16384 steps, 66.0s)
+[active_hybrid Epoch 3/20] rollout+ppo done in 66.0s; evaluating 500 eps...
+[active_hybrid Epoch 3/20] score=21.96 cycles=32.38 succ=0.786 false_term=0.012 sense=0.15 lr=2.44e-04 (121.7s)
+  [active_hybrid Epoch 4/20] update 4/16 (4096/16384 steps, 16.4s)
+  [active_hybrid Epoch 4/20] update 8/16 (8192/16384 steps, 33.2s)
+  [active_hybrid Epoch 4/20] update 12/16 (12288/16384 steps, 49.4s)
+  [active_hybrid Epoch 4/20] update 16/16 (16384/16384 steps, 65.5s)
+[active_hybrid Epoch 4/20] rollout+ppo done in 65.5s; evaluating 500 eps...
+[active_hybrid Epoch 4/20] score=20.24 cycles=37.69 succ=0.704 false_term=0.010 sense=0.14 lr=2.36e-04 (131.3s)
+  [active_hybrid Epoch 5/20] update 4/16 (4096/16384 steps, 16.9s)
+  [active_hybrid Epoch 5/20] update 8/16 (8192/16384 steps, 34.9s)
+  [active_hybrid Epoch 5/20] update 12/16 (12288/16384 steps, 51.1s)
+  [active_hybrid Epoch 5/20] update 16/16 (16384/16384 steps, 67.5s)
+[active_hybrid Epoch 5/20] rollout+ppo done in 67.5s; evaluating 500 eps...
+[active_hybrid Epoch 5/20] score=19.76 cycles=37.54 succ=0.710 false_term=0.012 sense=0.14 lr=2.26e-04 (132.5s)
+  [active_hybrid Epoch 6/20] update 4/16 (4096/16384 steps, 16.1s)
+  [active_hybrid Epoch 6/20] update 8/16 (8192/16384 steps, 33.6s)
+  [active_hybrid Epoch 6/20] update 12/16 (12288/16384 steps, 50.0s)
+  [active_hybrid Epoch 6/20] update 16/16 (16384/16384 steps, 66.3s)
+[active_hybrid Epoch 6/20] rollout+ppo done in 66.3s; evaluating 500 eps...
+[active_hybrid Epoch 6/20] score=19.67 cycles=38.66 succ=0.684 false_term=0.024 sense=0.12 lr=2.14e-04 (133.0s)
+  [active_hybrid Epoch 7/20] update 4/16 (4096/16384 steps, 17.1s)
+  [active_hybrid Epoch 7/20] update 8/16 (8192/16384 steps, 34.2s)
+  [active_hybrid Epoch 7/20] update 12/16 (12288/16384 steps, 51.1s)
+  [active_hybrid Epoch 7/20] update 16/16 (16384/16384 steps, 67.6s)
+[active_hybrid Epoch 7/20] rollout+ppo done in 67.6s; evaluating 500 eps...
+[active_hybrid Epoch 7/20] score=22.05 cycles=34.78 succ=0.746 false_term=0.006 sense=0.11 lr=1.99e-04 (128.4s)
+  [active_hybrid Epoch 8/20] update 4/16 (4096/16384 steps, 16.3s)
+  [active_hybrid Epoch 8/20] update 8/16 (8192/16384 steps, 32.8s)
+  [active_hybrid Epoch 8/20] update 12/16 (12288/16384 steps, 50.4s)
+  [active_hybrid Epoch 8/20] update 16/16 (16384/16384 steps, 66.8s)
+[active_hybrid Epoch 8/20] rollout+ppo done in 66.8s; evaluating 500 eps...
+[active_hybrid Epoch 8/20] score=21.97 cycles=33.06 succ=0.760 false_term=0.004 sense=0.12 lr=1.82e-04 (123.7s)
+  [active_hybrid Epoch 9/20] update 4/16 (4096/16384 steps, 16.8s)
+  [active_hybrid Epoch 9/20] update 8/16 (8192/16384 steps, 33.4s)
+  [active_hybrid Epoch 9/20] update 12/16 (12288/16384 steps, 49.9s)
+  [active_hybrid Epoch 9/20] update 16/16 (16384/16384 steps, 66.3s)
+[active_hybrid Epoch 9/20] rollout+ppo done in 66.3s; evaluating 500 eps...
+[active_hybrid Epoch 9/20] score=21.93 cycles=34.31 succ=0.748 false_term=0.020 sense=0.11 lr=1.64e-04 (124.1s)
+  [active_hybrid Epoch 10/20] update 4/16 (4096/16384 steps, 16.1s)
+  [active_hybrid Epoch 10/20] update 8/16 (8192/16384 steps, 32.2s)
+  [active_hybrid Epoch 10/20] update 12/16 (12288/16384 steps, 49.1s)
+  [active_hybrid Epoch 10/20] update 16/16 (16384/16384 steps, 65.4s)
+[active_hybrid Epoch 10/20] rollout+ppo done in 65.4s; evaluating 500 eps...
+[active_hybrid Epoch 10/20] score=21.47 cycles=34.73 succ=0.718 false_term=0.016 sense=0.12 lr=1.45e-04 (122.7s)
+  [active_hybrid Epoch 11/20] update 4/16 (4096/16384 steps, 16.4s)
+  [active_hybrid Epoch 11/20] update 8/16 (8192/16384 steps, 33.1s)
+  [active_hybrid Epoch 11/20] update 12/16 (12288/16384 steps, 49.3s)
+  [active_hybrid Epoch 11/20] update 16/16 (16384/16384 steps, 65.3s)
+[active_hybrid Epoch 11/20] rollout+ppo done in 65.3s; evaluating 500 eps...
+[active_hybrid Epoch 11/20] score=21.06 cycles=35.83 succ=0.710 false_term=0.008 sense=0.13 lr=1.25e-04 (124.9s)
+  [active_hybrid Epoch 12/20] update 4/16 (4096/16384 steps, 16.5s)
+  [active_hybrid Epoch 12/20] update 8/16 (8192/16384 steps, 32.8s)
+  [active_hybrid Epoch 12/20] update 12/16 (12288/16384 steps, 49.6s)
+  [active_hybrid Epoch 12/20] update 16/16 (16384/16384 steps, 65.7s)
+[active_hybrid Epoch 12/20] rollout+ppo done in 65.7s; evaluating 500 eps...
+[active_hybrid Epoch 12/20] score=21.17 cycles=35.67 succ=0.722 false_term=0.008 sense=0.11 lr=1.06e-04 (125.1s)
+  [active_hybrid Epoch 13/20] update 4/16 (4096/16384 steps, 15.5s)
+  [active_hybrid Epoch 13/20] update 8/16 (8192/16384 steps, 32.1s)
+  [active_hybrid Epoch 13/20] update 12/16 (12288/16384 steps, 47.3s)
+  [active_hybrid Epoch 13/20] update 16/16 (16384/16384 steps, 63.2s)
+[active_hybrid Epoch 13/20] rollout+ppo done in 63.2s; evaluating 500 eps...
+[active_hybrid Epoch 13/20] score=22.15 cycles=30.58 succ=0.784 false_term=0.012 sense=0.11 lr=8.70e-05 (114.6s)
+  [active_hybrid Epoch 14/20] update 4/16 (4096/16384 steps, 15.6s)
+  [active_hybrid Epoch 14/20] update 8/16 (8192/16384 steps, 31.4s)
+  [active_hybrid Epoch 14/20] update 12/16 (12288/16384 steps, 48.2s)
+  [active_hybrid Epoch 14/20] update 16/16 (16384/16384 steps, 63.5s)
+[active_hybrid Epoch 14/20] rollout+ppo done in 63.5s; evaluating 500 eps...
+[active_hybrid Epoch 14/20] score=21.93 cycles=35.28 succ=0.742 false_term=0.016 sense=0.10 lr=6.90e-05 (118.5s)
+  [active_hybrid Epoch 15/20] update 4/16 (4096/16384 steps, 15.4s)
+  [active_hybrid Epoch 15/20] update 8/16 (8192/16384 steps, 30.8s)
+  [active_hybrid Epoch 15/20] update 12/16 (12288/16384 steps, 46.8s)
+  [active_hybrid Epoch 15/20] update 16/16 (16384/16384 steps, 61.5s)
+[active_hybrid Epoch 15/20] rollout+ppo done in 61.5s; evaluating 500 eps...
+[active_hybrid Epoch 15/20] score=21.51 cycles=34.17 succ=0.750 false_term=0.022 sense=0.09 lr=5.23e-05 (114.7s)
+  [active_hybrid Epoch 16/20] update 4/16 (4096/16384 steps, 15.5s)
+  [active_hybrid Epoch 16/20] update 8/16 (8192/16384 steps, 30.7s)
+  [active_hybrid Epoch 16/20] update 12/16 (12288/16384 steps, 45.9s)
+  [active_hybrid Epoch 16/20] update 16/16 (16384/16384 steps, 62.5s)
+[active_hybrid Epoch 16/20] rollout+ppo done in 62.5s; evaluating 500 eps...
+[active_hybrid Epoch 16/20] score=21.85 cycles=32.08 succ=0.778 false_term=0.014 sense=0.11 lr=3.75e-05 (114.7s)
+  [active_hybrid Epoch 17/20] update 4/16 (4096/16384 steps, 15.4s)
+  [active_hybrid Epoch 17/20] update 8/16 (8192/16384 steps, 30.7s)
+  [active_hybrid Epoch 17/20] update 12/16 (12288/16384 steps, 46.9s)
+  [active_hybrid Epoch 17/20] update 16/16 (16384/16384 steps, 63.5s)
+[active_hybrid Epoch 17/20] rollout+ppo done in 63.5s; evaluating 500 eps...
+[active_hybrid Epoch 17/20] score=22.18 cycles=31.81 succ=0.772 false_term=0.008 sense=0.11 lr=2.48e-05 (116.5s)
+  [active_hybrid Epoch 18/20] update 4/16 (4096/16384 steps, 15.7s)
+  [active_hybrid Epoch 18/20] update 8/16 (8192/16384 steps, 31.7s)
+  [active_hybrid Epoch 18/20] update 12/16 (12288/16384 steps, 47.5s)
+  [active_hybrid Epoch 18/20] update 16/16 (16384/16384 steps, 64.8s)
+[active_hybrid Epoch 18/20] rollout+ppo done in 64.8s; evaluating 500 eps...
+[active_hybrid Epoch 18/20] score=21.87 cycles=30.11 succ=0.792 false_term=0.016 sense=0.11 lr=1.46e-05 (114.0s)
+  [active_hybrid Epoch 19/20] update 4/16 (4096/16384 steps, 17.0s)
+  [active_hybrid Epoch 19/20] update 8/16 (8192/16384 steps, 33.1s)
+  [active_hybrid Epoch 19/20] update 12/16 (12288/16384 steps, 48.9s)
+  [active_hybrid Epoch 19/20] update 16/16 (16384/16384 steps, 64.9s)
+[active_hybrid Epoch 19/20] rollout+ppo done in 64.9s; evaluating 500 eps...
+[active_hybrid Epoch 19/20] score=21.58 cycles=32.15 succ=0.762 false_term=0.012 sense=0.12 lr=7.09e-06 (118.8s)
+  [active_hybrid Epoch 20/20] update 4/16 (4096/16384 steps, 17.2s)
+  [active_hybrid Epoch 20/20] update 8/16 (8192/16384 steps, 32.8s)
+  [active_hybrid Epoch 20/20] update 12/16 (12288/16384 steps, 49.0s)
+  [active_hybrid Epoch 20/20] update 16/16 (16384/16384 steps, 65.5s)
+[active_hybrid Epoch 20/20] rollout+ppo done in 65.5s; evaluating 500 eps...
+[active_hybrid Epoch 20/20] score=20.84 cycles=34.57 succ=0.740 false_term=0.008 sense=0.11 lr=2.53e-06 (123.7s)
+[active_hybrid] Restored best validation checkpoint from Epoch 2/20 (succ=0.796, score=20.70)
+Saved M4 checkpoint to outputs/phase_c/seed_123/checkpoints/m4_meda_30x30.pt
+
+Training complete. Artifacts written to outputs/phase_c/seed_123

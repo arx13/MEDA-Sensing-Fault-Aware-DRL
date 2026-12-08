@@ -3,7 +3,7 @@
 import numpy as np
 
 from drl_meda.action_space import Box
-from drl_meda.observation import build_observation, resize_observation_area
+from drl_meda.observation import build_observation, resize_observation_area, resize_observation_mixed
 
 
 def test_build_observation_channels_and_hazard_masking() -> None:
@@ -53,3 +53,20 @@ def test_area_resizing_preserves_small_droplets_and_block_means() -> None:
     assert resized_dmfb.shape == (30, 30, 3)
     assert resized_dmfb[:, :, 1].max() > 0.9
     assert resized_dmfb[:, :, 2].max() > 0.9
+
+
+def test_mixed_resizing_preserves_sparse_stall_and_anomaly_spikes() -> None:
+    obs = np.zeros((120, 120, 6), dtype=np.float32)
+    # Channel 0 (smooth health): single 1.0 spike diluted to 1/16 = 0.0625
+    obs[4, 4, 0] = 1.0
+    # Channels 1, 4, 5 (uncertainty, stall, anomaly): single 1.0 spike preserved at 1.0!
+    obs[4, 4, 1] = 1.0
+    obs[4, 4, 4] = 1.0
+    obs[4, 4, 5] = 1.0
+
+    mixed = resize_observation_mixed(obs, (30, 30), max_pool_channels=(1, 4, 5))
+    assert mixed.shape == (30, 30, 6)
+    assert np.isclose(mixed[1, 1, 0], 1.0 / 16.0, atol=1e-5)
+    assert np.isclose(mixed[1, 1, 1], 1.0, atol=1e-5)
+    assert np.isclose(mixed[1, 1, 4], 1.0, atol=1e-5)
+    assert np.isclose(mixed[1, 1, 5], 1.0, atol=1e-5)

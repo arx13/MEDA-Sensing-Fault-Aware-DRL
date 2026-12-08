@@ -15,10 +15,12 @@ from drl_meda.action_space import (
     Box,
     compute_step_distance,
 )
+from drl_meda.belief_filter import MEDABeliefFilter
 from drl_meda.config import DegradationConfig
 from drl_meda.degradation import frontier_step_probability
-from drl_meda.model import MEDACnnPolicy
-from drl_meda.observation import build_observation, resize_observation_area
+from drl_meda.model import MEDACnnPolicy, MEDARecurrentPolicy
+from drl_meda.observation import build_observation, resize_observation_area, resize_observation_mixed
+from drl_meda.sensing_faults import SenseMode, SensingReadout
 
 
 class BaseRoutingPolicy:
@@ -61,6 +63,7 @@ class DRLRoutingPolicy(BaseRoutingPolicy):
         device: str = "cpu",
         deterministic: bool = True,
         stall_recovery: bool = True,
+        seed: int | None = None,
     ) -> None:
         self.policy = policy.to(device)
         self.policy.eval()
@@ -68,8 +71,13 @@ class DRLRoutingPolicy(BaseRoutingPolicy):
         self.device = device
         self.deterministic = deterministic
         self.stall_recovery = stall_recovery
+        self._rng = np.random.default_rng(seed)
         self._tried_actions_at_pos: Dict[Tuple[int, int, int, int], set[int]] = {}
         self._visit_counts: Dict[Tuple[int, int, int, int], int] = {}
+
+    def reset_rng(self, seed: int | None = None) -> None:
+        """Reset internal stochastic action sampling RNG for reproducible evaluations."""
+        self._rng = np.random.default_rng(seed)
 
     def prepare_job(
         self,
@@ -118,7 +126,7 @@ class DRLRoutingPolicy(BaseRoutingPolicy):
             # All actions tried at this position: fall back to stochastic policy sampling
             probs = np.exp(logits_np - np.max(logits_np))
             probs /= probs.sum()
-            action = int(np.random.choice(len(probs), p=probs))
+            action = int(self._rng.choice(len(probs), p=probs))
             return compute_step_distance(droplet, goal, action, allow_unit_step=True)
 
         if self.deterministic:
@@ -126,7 +134,7 @@ class DRLRoutingPolicy(BaseRoutingPolicy):
         else:
             probs = np.exp(logits_np - np.max(logits_np))
             probs /= probs.sum()
-            action = int(np.random.choice(len(probs), p=probs))
+            action = int(self._rng.choice(len(probs), p=probs))
 
         if self.stall_recovery:
             tried.add(action)
@@ -363,4 +371,220 @@ class FormalMDPPolicy(BaseRoutingPolicy):
         rem_y = goal.ya - droplet.ya
         dx = int(np.clip(rem_x, -self.max_step, self.max_step))
         dy = int(np.clip(rem_y, -self.max_step, self.max_step))
+        return dx, dy
+
+
+class SensingAwareDRLPolicy(BaseRoutingPolicy):
+    """Unified runtime wrapper for B0, B1, M1, M2, M3, and M4 policies under sensing faults."""
+
+    def __init__(
+        self,
+        policy: MEDACnnPolicy | MEDARecurrentPolicy,
+        name: str = "SensingDRL",
+        use_belief_filter: bool = False,
+        active_sensing: bool = False,
+        unified_obs_size: Tuple[int, int] | None = (30, 30),
+        device: str = "cpu",
+        deterministic: bool = True,
+        stall_recovery: bool = False,
+        degradation_cfg: DegradationConfig | None = None,
+        persist_health_belief: bool = False,
+        fixed_sense_mode: SenseMode = SenseMode.FULL_SCAN,
+        seed: int | None = None,
+    ) -> None:
+        self.policy = policy.to(device)
+        self.policy.eval()
+        self.name = name
+        self.is_recurrent = isinstance(policy, MEDARecurrentPolicy)
+        self.use_belief_filter = use_belief_filter
+        self.active_sensing = active_sensing and self.is_recurrent and bool(
+            getattr(policy, "active_sensing", False)
+        )
+        self.unified_obs_size = unified_obs_size
+        self.device = device
+        self.deterministic = deterministic
+        self.stall_recovery = stall_recovery
+        self.degradation_cfg = degradation_cfg or DegradationConfig()
+        self.persist_health_belief = persist_health_belief
+        self.fixed_sense_mode = fixed_sense_mode
+        self._rng = np.random.default_rng(seed)
+
+        self._hidden: Optional[torch.Tensor] = None
+        self._belief_filter: Optional[MEDABeliefFilter] = None
+        self._saved_health_belief: Optional[Tuple[np.ndarray, np.ndarray, np.ndarray]] = None
+        self._tried_actions_at_pos: Dict[Tuple[int, int, int, int], set[int]] = {}
+        self._visit_counts: Dict[Tuple[int, int, int, int], int] = {}
+
+    def reset_rng(self, seed: int | None = None) -> None:
+        """Reset internal stochastic action sampling RNG for reproducible evaluations."""
+        self._rng = np.random.default_rng(seed)
+
+    def reset_bioassay_state(self) -> None:
+        """Clear persistent cross-job belief memory before starting a new bioassay."""
+        self._saved_health_belief = None
+        self._belief_filter = None
+        self._hidden = None
+
+    def prepare_job(
+        self,
+        health_matrix: np.ndarray,
+        health_bits: int,
+        droplet_start: Box,
+        goal: Box,
+        hazard_bounds: Box,
+    ) -> float:
+        self._tried_actions_at_pos.clear()
+        self._visit_counts.clear()
+        if self.is_recurrent and isinstance(self.policy, MEDARecurrentPolicy):
+            self._hidden = self.policy.init_hidden(1, device=self.device)
+        else:
+            self._hidden = None
+        return 0.0
+
+    def prepare_job_with_readout(
+        self,
+        initial_readout: SensingReadout,
+        droplet_start: Box,
+        goal: Box,
+        hazard_bounds: Box,
+    ) -> Box:
+        """Reset per-job recurrent state and belief filter from initial SensingReadout."""
+        self.prepare_job(
+            initial_readout.h_tilde,
+            initial_readout.health_bits,
+            droplet_start,
+            goal,
+            hazard_bounds,
+        )
+        if self.use_belief_filter:
+            H, W = initial_readout.h_tilde.shape
+            if self._belief_filter is not None and self.persist_health_belief:
+                self._saved_health_belief = self._belief_filter.export_health_belief()
+            self._belief_filter = MEDABeliefFilter(H, W, self.degradation_cfg)
+            return self._belief_filter.reset(
+                droplet_start=droplet_start,
+                hazard_bounds=hazard_bounds,
+                initial_readout=initial_readout,
+                persistent_health_belief=self._saved_health_belief if self.persist_health_belief else None,
+            )
+        return initial_readout.estimated_droplet
+
+    @torch.no_grad()
+    def select_action_from_readout(
+        self,
+        readout: SensingReadout,
+        goal: Box,
+        hazard_bounds: Box,
+        last_intended_delta: Tuple[int, int] = (0, 0),
+        last_valid: bool = True,
+        is_first_step: bool = False,
+    ) -> Tuple[int, int, SenseMode, Box]:
+        """Consume raw SensingReadout and return (dx, dy, next_sense_mode, working_droplet_box)."""
+        if self.use_belief_filter and self._belief_filter is not None:
+            if not is_first_step:
+                working_box = self._belief_filter.update(
+                    readout=readout,
+                    intended_dx=last_intended_delta[0],
+                    intended_dy=last_intended_delta[1],
+                    valid_action=last_valid,
+                )
+            else:
+                working_box = self._belief_filter.map_box
+            obs = self._belief_filter.build_observation(goal, hazard_bounds)
+        else:
+            working_box = readout.estimated_droplet
+            obs = build_observation(
+                health_matrix=readout.h_tilde,
+                health_bits=readout.health_bits,
+                droplet=working_box,
+                goal=goal,
+                hazard_bounds=hazard_bounds,
+                sensor_matrix=readout.y_tilde,
+            )
+
+        if self.unified_obs_size is not None:
+            if self.use_belief_filter:
+                obs = resize_observation_mixed(obs, self.unified_obs_size, max_pool_channels=(1, 4, 5))
+            else:
+                obs = resize_observation_area(obs, self.unified_obs_size)
+
+        obs_t = torch.as_tensor(obs, dtype=torch.float32, device=self.device).unsqueeze(0)
+        sense_mode = self.fixed_sense_mode
+
+        if self.is_recurrent and isinstance(self.policy, MEDARecurrentPolicy):
+            if self._hidden is None:
+                self._hidden = self.policy.init_hidden(1, device=self.device)
+            feat, _ = self.policy.encode_actor(obs_t)
+            gru_out, self._hidden = self.policy.gru(feat.unsqueeze(0), self._hidden)
+            actor_repr = feat + self.policy.gru_proj(gru_out.squeeze(0))
+            logits_np = self.policy.policy_head(actor_repr).squeeze(0).cpu().numpy()
+            if self.active_sensing and self.policy.sense_head is not None:
+                s_logits = self.policy.sense_head(actor_repr).squeeze(0).cpu().numpy()
+                if self.deterministic:
+                    sense_mode = SenseMode(int(np.argmax(s_logits)))
+                else:
+                    sp = np.exp(s_logits - np.max(s_logits))
+                    sp /= sp.sum()
+                    sense_mode = SenseMode(int(self._rng.choice(len(sp), p=sp)))
+        else:
+            logits, _ = self.policy.forward(obs_t)  # type: ignore[union-attr]
+            logits_np = logits.squeeze(0).cpu().numpy()
+
+        pos = working_box.as_tuple()
+        self._visit_counts[pos] = self._visit_counts.get(pos, 0) + 1
+        tried = self._tried_actions_at_pos.setdefault(pos, set())
+
+        if self.stall_recovery and (self._visit_counts[pos] > 1 or tried):
+            ranked = np.argsort(-logits_np)
+            for act_idx in ranked:
+                if int(act_idx) in tried:
+                    continue
+                dx, dy = compute_step_distance(working_box, goal, int(act_idx), allow_unit_step=True)
+                if hazard_bounds.contains(working_box.shift(dx, dy)):
+                    tried.add(int(act_idx))
+                    return dx, dy, sense_mode, working_box
+
+        if self.deterministic:
+            action = int(np.argmax(logits_np))
+        else:
+            probs = np.exp(logits_np - np.max(logits_np))
+            probs /= probs.sum()
+            action = int(self._rng.choice(len(probs), p=probs))
+
+        if self.stall_recovery:
+            tried.add(action)
+        dx, dy = compute_step_distance(working_box, goal, action, allow_unit_step=True)
+        # Goal-confirmation safety interlock: never execute a blind SKIP when stepping onto or at goal
+        if self.active_sensing and sense_mode == SenseMode.SKIP:
+            proposed = working_box.shift(dx, dy)
+            if proposed == goal or working_box == goal:
+                sense_mode = SenseMode.LOCAL_ROI
+        return dx, dy, sense_mode, working_box
+
+    def select_step(
+        self,
+        health_matrix: np.ndarray,
+        health_bits: int,
+        droplet: Box,
+        goal: Box,
+        hazard_bounds: Box,
+    ) -> Tuple[int, int]:
+        """Clean-mode BaseRoutingPolicy compatibility shim."""
+        H, W = health_matrix.shape
+        y_clean = np.zeros((H, W), dtype=np.uint8)
+        y_clean[droplet.ya : droplet.yb + 1, droplet.xa : droplet.xb + 1] = 1
+        readout = SensingReadout(
+            y_tilde=y_clean,
+            h_tilde=health_matrix,
+            health_bits=health_bits,
+            sense_mask=np.ones((H, W), dtype=bool),
+            estimated_droplet=droplet,
+            true_h_fault_mask=np.zeros((H, W), dtype=bool),
+            true_y_fault_mask=np.zeros((H, W), dtype=bool),
+            localization_l1_err=0,
+        )
+        is_first = self.use_belief_filter and self._belief_filter is None
+        if is_first:
+            self.prepare_job_with_readout(readout, droplet, goal, hazard_bounds)
+        dx, dy, _, _ = self.select_action_from_readout(readout, goal, hazard_bounds, is_first_step=is_first)
         return dx, dy

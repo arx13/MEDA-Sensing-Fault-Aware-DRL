@@ -1,0 +1,64 @@
+{
+  "covid_rat_pareto": [
+    {
+      "label": "B0_Vanilla_Elfar",
+      "success_rate": 0.0,
+      "job_success_rate": 0.44400000000000006,
+      "mean_sense_frac": 1.0,
+      "final_true_mean_health": 0.7993921160697937,
+      "mean_cycles": 1939.0,
+      "faulty_success_rate": 0.6333333333333333,
+      "single_sense_frac": 1.0
+    },
+    {
+      "label": "M1_Belief_CNN",
+      "success_rate": 0.5,
+      "job_success_rate": 0.9480000000000001,
+      "mean_sense_frac": 1.0,
+      "final_true_mean_health": 0.8971017122268676,
+      "mean_cycles": 418.0,
+      "faulty_success_rate": 0.8416666666666667,
+      "single_sense_frac": 1.0
+    },
+    {
+      "label": "M3_Hybrid_All",
+      "success_rate": 0.8,
+      "job_success_rate": 0.992,
+      "mean_sense_frac": 1.0,
+      "final_true_mean_health": 0.9066789150238037,
+      "mean_cycles": 282.6,
+      "faulty_success_rate": 0.8694444444444445,
+      "single_sense_frac": 1.0
+    },
+    {
+      "label": "M4_Active_Hybrid",
+      "success_rate": 0.2,
+      "job_success_rate": 0.8559999999999999,
+      "mean_sense_frac": 0.14534978468448406,
+      "final_true_mean_health": 0.9121658802032471,
+      "mean_cycles": 645.1,
+      "faulty_success_rate": 0.8333333333333334,
+      "single_sense_frac": 0.10124161454108857
+    },
+    {
+      "label": "Baseline",
+      "success_rate": 0.3,
+      "job_success_rate": 0.9400000000000001,
+      "mean_sense_frac": 1.0,
+      "final_true_mean_health": 0.8955546796321869,
+      "mean_cycles": 457.9,
+      "faulty_success_rate": 0.8999999999999999,
+      "single_sense_frac": 1.0
+    },
+    {
+      "label": "M3_Static_ROI",
+      "success_rate": 0.6,
+      "job_success_rate": 0.976,
+      "mean_sense_frac": 0.14228463837538396,
+      "final_true_mean_health": 0.9196319043636322,
+      "mean_cycles": 345.5,
+      "faulty_success_rate": 0.925,
+      "single_sense_frac": 0.10981588733334088
+    }
+  ]
+}

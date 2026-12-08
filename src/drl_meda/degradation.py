@@ -24,14 +24,17 @@ class BiochipHealthState:
     injected_fault_mask: np.ndarray  # bool [H, W] (sensed dead/degraded faults)
     inherent_defect_mask: np.ndarray  # bool [H, W] (unsensed physical defects, Sec. VI-C)
     inherent_defect_health: float = 0.0
+    sensing_wear: np.ndarray = field(init=False)  # float32 [H, W] (sensing-induced wear, Liang 2020)
     aging_health: np.ndarray = field(init=False)
 
     def __post_init__(self) -> None:
+        self.sensing_wear = np.zeros((self.height, self.width), dtype=np.float32)
         self.recompute_aging_health()
 
     def recompute_aging_health(self) -> None:
-        """Compute D_ij^(n) = tau_ij^(n_ij / c_ij) in [0, 1] (Sec. III-A)."""
-        exponents = self.n_actuations.astype(np.float64) / np.maximum(self.c.astype(np.float64), 1e-6)
+        """Compute D_ij^(n) = tau_ij^(n_eff_ij / c_ij) in [0, 1] (Sec. III-A + Liang 2020 wear)."""
+        eff_n = self.n_actuations.astype(np.float64) + self.sensing_wear.astype(np.float64)
+        exponents = eff_n / np.maximum(self.c.astype(np.float64), 1e-6)
         self.aging_health = np.power(self.tau.astype(np.float64), exponents).astype(np.float32)
 
     def update_actuations(self, actuation_pattern: np.ndarray) -> None:
@@ -44,7 +47,24 @@ class BiochipHealthState:
         if not np.any(mask):
             return
         self.n_actuations[mask] += actuation_pattern[mask].astype(np.int32)
-        exponents = self.n_actuations[mask].astype(np.float64) / np.maximum(self.c[mask].astype(np.float64), 1e-6)
+        eff_n = self.n_actuations[mask].astype(np.float64) + self.sensing_wear[mask].astype(np.float64)
+        exponents = eff_n / np.maximum(self.c[mask].astype(np.float64), 1e-6)
+        self.aging_health[mask] = np.power(self.tau[mask].astype(np.float64), exponents).astype(np.float32)
+
+    def update_sensing_wear(self, sense_mask: np.ndarray, weight: float) -> None:
+        """Apply sensing-induced charging/discharging wear to sensed MCs (Liang et al. TCAD 2020)."""
+        if weight <= 0.0:
+            return
+        mask = np.asarray(sense_mask, dtype=bool)
+        if mask.shape != (self.height, self.width):
+            raise ValueError(
+                f"Expected sense_mask shape {(self.height, self.width)}, got {mask.shape}"
+            )
+        if not np.any(mask):
+            return
+        self.sensing_wear[mask] += float(weight)
+        eff_n = self.n_actuations[mask].astype(np.float64) + self.sensing_wear[mask].astype(np.float64)
+        exponents = eff_n / np.maximum(self.c[mask].astype(np.float64), 1e-6)
         self.aging_health[mask] = np.power(self.tau[mask].astype(np.float64), exponents).astype(np.float32)
 
     @property
@@ -112,8 +132,16 @@ def is_goal_reachable(
     droplet_goal: Box,
     hazard_bounds: Box,
     allow_unit_step: bool = True,
+    min_frontier_health: float = 0.0,
 ) -> bool:
-    """Verify whether droplet can reach goal from start without stepping entirely into dead MCs."""
+    """Verify whether droplet can reach goal from start under physical frontier constraints.
+
+    When ``min_frontier_health <= 0.0`` (default linear mode), checks that the leading edge has at
+    least one healthy MC (``np.any``), preserving exact legacy behavior. When
+    ``min_frontier_health > 0.0`` (e.g. ``transition_mode == 'threshold'``), every intermediate
+    leading frontier slice must satisfy ``mean(frontier) >= min_frontier_health`` so threshold pinning
+    does not render the goal physically unreachable.
+    """
     w = droplet_start.width
     h = droplet_start.height
     cap_x = max(1, w // 2) if allow_unit_step else (w // 2)
@@ -124,7 +152,15 @@ def is_goal_reachable(
     if x_min > x_max or y_min > y_max:
         return False
 
-    healthy = ~fault_mask
+    healthy_i = (~fault_mask).astype(np.int32)
+    chip_h, chip_w = healthy_i.shape
+    col_cs = np.zeros((chip_h + 1, chip_w), dtype=np.int32)
+    np.cumsum(healthy_i, axis=0, out=col_cs[1:])
+    row_cs = np.zeros((chip_h, chip_w + 1), dtype=np.int32)
+    np.cumsum(healthy_i, axis=1, out=row_cs[:, 1:])
+    rect_cs = np.zeros((chip_h + 1, chip_w + 1), dtype=np.int32)
+    rect_cs[1:, 1:] = np.cumsum(np.cumsum(healthy_i, axis=0), axis=1)
+
     visited = np.zeros((y_max - y_min + 1, x_max - x_min + 1), dtype=bool)
     queue: deque[Tuple[int, int]] = deque()
     sx, sy = droplet_start.xa, droplet_start.ya
@@ -132,19 +168,21 @@ def is_goal_reachable(
     queue.append((sx, sy))
     visited[sy - y_min, sx - x_min] = True
 
+    step_choices_x = (1, cap_x) if cap_x > 1 else (1,)
+    step_choices_y = (1, cap_y) if cap_y > 1 else (1,)
+    use_threshold = min_frontier_health > 0.0
+    h_f = float(h)
+    w_f = float(w)
+
     while queue:
         cx, cy = queue.popleft()
         if cx == gx and cy == gy:
             return True
-        # Check single-step cardinal and diagonal moves as conservative reachability guarantee,
-        # plus adaptive jump steps.
-        step_choices = {1, cap_x} if cap_x > 1 else {1}
-        step_choices_y = {1, cap_y} if cap_y > 1 else {1}
         for sx_dir in (-1, 0, 1):
             for sy_dir in (-1, 0, 1):
                 if sx_dir == 0 and sy_dir == 0:
                     continue
-                for mx in (step_choices if sx_dir != 0 else (0,)):
+                for mx in (step_choices_x if sx_dir != 0 else (0,)):
                     for my in (step_choices_y if sy_dir != 0 else (0,)):
                         nx = cx + sx_dir * mx
                         ny = cy + sy_dir * my
@@ -152,19 +190,40 @@ def is_goal_reachable(
                             continue
                         if visited[ny - y_min, nx - x_min]:
                             continue
-                        # Ensure leading edge isn't completely dead
                         viable = True
                         if sx_dir != 0:
-                            fx = (cx + w + mx - 1) if sx_dir > 0 else (cx - mx)
-                            col = healthy[ny : ny + h, fx]
-                            if not np.any(col):
-                                viable = False
+                            if use_threshold:
+                                for r in range(1, mx + 1):
+                                    fx = (cx + w + r - 1) if sx_dir > 0 else (cx - r)
+                                    cnt = int(col_cs[ny + h, fx] - col_cs[ny, fx])
+                                    if (cnt / h_f) < min_frontier_health:
+                                        viable = False
+                                        break
+                            else:
+                                fx = (cx + w + mx - 1) if sx_dir > 0 else (cx - mx)
+                                if int(col_cs[ny + h, fx] - col_cs[ny, fx]) <= 0:
+                                    viable = False
                         if viable and sy_dir != 0:
-                            fy = (cy + h + my - 1) if sy_dir > 0 else (cy - my)
-                            row = healthy[fy, nx : nx + w]
-                            if not np.any(row):
-                                viable = False
-                        if viable and _is_droplet_position_viable(healthy, nx, ny, w, h):
+                            if use_threshold:
+                                for r in range(1, my + 1):
+                                    fy = (cy + h + r - 1) if sy_dir > 0 else (cy - r)
+                                    cnt = int(row_cs[fy, nx + w] - row_cs[fy, nx])
+                                    if (cnt / w_f) < min_frontier_health:
+                                        viable = False
+                                        break
+                            else:
+                                fy = (cy + h + my - 1) if sy_dir > 0 else (cy - my)
+                                if int(row_cs[fy, nx + w] - row_cs[fy, nx]) <= 0:
+                                    viable = False
+                        if viable and (
+                            int(
+                                rect_cs[ny + h, nx + w]
+                                - rect_cs[ny, nx + w]
+                                - rect_cs[ny + h, nx]
+                                + rect_cs[ny, nx]
+                            )
+                            > 0
+                        ):
                             visited[ny - y_min, nx - x_min] = True
                             queue.append((nx, ny))
     return False
@@ -181,6 +240,7 @@ def inject_fault_clusters(
     exclude_endpoints: bool = True,
     ensure_reachable: bool = True,
     max_attempts: int = 25,
+    min_frontier_health: float = 0.0,
 ) -> np.ndarray:
     """Inject dead MC clusters (default 2x2 per Sec. V-B) into health_state.
 
@@ -212,8 +272,9 @@ def inject_fault_clusters(
     if not valid_candidates:
         valid_candidates = candidates
 
+    n_attempts = max(max_attempts, 40) if min_frontier_health > 0.0 else max_attempts
     best_mask = np.zeros((H, W), dtype=bool)
-    for _ in range(max_attempts):
+    for _ in range(n_attempts):
         mask = np.zeros((H, W), dtype=bool)
         order = rng.permutation(len(valid_candidates))
         for idx in order:
@@ -229,7 +290,13 @@ def inject_fault_clusters(
             not ensure_reachable
             or droplet_start is None
             or droplet_goal is None
-            or is_goal_reachable(mask, droplet_start, droplet_goal, bounds)
+            or is_goal_reachable(
+                mask,
+                droplet_start,
+                droplet_goal,
+                bounds,
+                min_frontier_health=min_frontier_health,
+            )
         ):
             break
 
@@ -329,6 +396,96 @@ def sample_stochastic_displacement(
     for r in range(1, my + 1):
         yf = (droplet.yb + r) if sy > 0 else (droplet.ya - r)
         frontier = true_health[yf, target_xa : target_xb + 1]
+        p_y = frontier_step_probability(frontier, cfg)
+        if rng.random() < p_y:
+            ky = r
+        else:
+            break
+
+    return sx * kx, sy * ky
+
+
+def sample_actuation_overlap_displacement(
+    true_droplet: Box,
+    actuation_pattern: np.ndarray,
+    intended_dx: int,
+    intended_dy: int,
+    true_health: np.ndarray,
+    cfg: DegradationConfig,
+    rng: np.random.Generator,
+) -> Tuple[int, int]:
+    """Sample physical displacement of true_droplet under an arbitrary actuation pattern U_hat.
+
+    When U_hat was computed around true_droplet (aligned sensing), this is mathematically
+    identical to sample_stochastic_displacement. When U_hat was computed around a mislocalized
+    droplet estimate delta_hat != true_droplet, only MCs where U_hat > 0 generate EWOD force,
+    yielding realistic stalls, reduced steps, or unintended perpendicular pull.
+    """
+    H, W = true_health.shape
+    eff_health = true_health * (actuation_pattern > 0).astype(true_health.dtype)
+
+    sx = 1 if intended_dx > 0 else (-1 if intended_dx < 0 else 0)
+    sy = 1 if intended_dy > 0 else (-1 if intended_dy < 0 else 0)
+    mx = abs(intended_dx)
+    my = abs(intended_dy)
+
+    # Check unintended perpendicular pull if intended axis displacement is 0 but misaligned U_hat
+    # directly energizes an adjacent edge of the true droplet.
+    if sx == 0:
+        east_pull = (
+            float(np.mean(eff_health[true_droplet.ya : true_droplet.yb + 1, true_droplet.xb + 1]))
+            if true_droplet.xb + 1 < W
+            else 0.0
+        )
+        west_pull = (
+            float(np.mean(eff_health[true_droplet.ya : true_droplet.yb + 1, true_droplet.xa - 1]))
+            if true_droplet.xa - 1 >= 0
+            else 0.0
+        )
+        if east_pull > west_pull and east_pull > 0.0:
+            sx, mx = 1, 1
+        elif west_pull > east_pull and west_pull > 0.0:
+            sx, mx = -1, 1
+
+    if sy == 0:
+        north_pull = (
+            float(np.mean(eff_health[true_droplet.yb + 1, true_droplet.xa : true_droplet.xb + 1]))
+            if true_droplet.yb + 1 < H
+            else 0.0
+        )
+        south_pull = (
+            float(np.mean(eff_health[true_droplet.ya - 1, true_droplet.xa : true_droplet.xb + 1]))
+            if true_droplet.ya - 1 >= 0
+            else 0.0
+        )
+        if north_pull > south_pull and north_pull > 0.0:
+            sy, my = 1, 1
+        elif south_pull > north_pull and south_pull > 0.0:
+            sy, my = -1, 1
+
+    target_ya = max(0, min(H - true_droplet.height, true_droplet.ya + sy * my))
+    target_yb = target_ya + true_droplet.height - 1
+    target_xa = max(0, min(W - true_droplet.width, true_droplet.xa + sx * mx))
+    target_xb = target_xa + true_droplet.width - 1
+
+    kx = 0
+    for r in range(1, mx + 1):
+        xf = (true_droplet.xb + r) if sx > 0 else (true_droplet.xa - r)
+        if xf < 0 or xf >= W:
+            break
+        frontier = eff_health[target_ya : target_yb + 1, xf]
+        p_x = frontier_step_probability(frontier, cfg)
+        if rng.random() < p_x:
+            kx = r
+        else:
+            break
+
+    ky = 0
+    for r in range(1, my + 1):
+        yf = (true_droplet.yb + r) if sy > 0 else (true_droplet.ya - r)
+        if yf < 0 or yf >= H:
+            break
+        frontier = eff_health[yf, target_xa : target_xb + 1]
         p_y = frontier_step_probability(frontier, cfg)
         if rng.random() < p_y:
             ky = r
